@@ -21,6 +21,10 @@
       "type": "array",
       "items": { "$ref": "#/$defs/ContextRef" }
     },
+    "attachment_refs": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
     "archive_ref": {
       "type": ["string", "null"]
     }

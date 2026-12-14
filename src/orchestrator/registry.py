@@ -17,11 +17,13 @@ class AgentInstance:
     """Live ephemeral A2A server tracked by the Orchestrator Control Plane."""
 
     agent_id: str
+    handle: str
     role: str
     server: A2AServer
     url: str
     agent_card: AgentCard
     token_budget: TokenBudget
+    supported_modalities: set[str] = field(default_factory=lambda: {"doc", "text", "json"})
     worktree_path: Path | None = None
     review_round: int = 0
     tdd_retry_count: int = 0
@@ -41,17 +43,20 @@ class AgentRegistry:
         self,
         role: str,
         handler_factory: HandlerFactory,
+        handle: str | None = None,
         skills: list[AgentSkill] | None = None,
         description: str | None = None,
         context_limit: int = 128_000,
         worktree_path: Path | None = None,
         streaming: bool = True,
+        supported_modalities: set[str] | None = None,
     ) -> AgentInstance:
         """Spawn a new ephemeral A2A HTTP server and verify its AgentCard."""
         agent_id = new_id(role.lower())
+        resolved_handle = (handle or role.lower().replace("-agent", "")).lstrip("@")
         card = AgentCard(
             human_readable_id=f"sdlc/{role.lower()}",
-            name=f"{role} ({agent_id})",
+            name=f"@{resolved_handle} ({role})",
             description=description or f"Ephemeral A2A server for SDLC role {role}.",
             url="http://127.0.0.1:0/a2a",
             capabilities=AgentCapabilities(streaming=streaming, push_notifications=False),
@@ -74,11 +79,13 @@ class AgentRegistry:
 
         instance = AgentInstance(
             agent_id=agent_id,
+            handle=resolved_handle,
             role=role,
             server=server,
             url=url,
             agent_card=discovered_card,
             token_budget=TokenBudget(used_tokens=0, context_limit=context_limit),
+            supported_modalities=supported_modalities or {"doc", "text", "json"},
             worktree_path=worktree_path,
         )
         self._instances[agent_id] = instance
@@ -86,6 +93,13 @@ class AgentRegistry:
 
     def get(self, agent_id: str) -> AgentInstance | None:
         return self._instances.get(agent_id)
+
+    def get_by_handle(self, handle: str) -> AgentInstance | None:
+        clean = handle.lstrip("@")
+        for inst in self._instances.values():
+            if inst.handle == clean:
+                return inst
+        return None
 
     def list_active(self) -> list[AgentInstance]:
         return list(self._instances.values())

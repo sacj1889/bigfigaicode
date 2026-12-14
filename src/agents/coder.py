@@ -5,12 +5,14 @@ from __future__ import annotations
 from src.agents.base import BaseEphemeralAgent
 from src.shared.a2a_models import Artifact, DataPart, Message, Task, TextPart
 from src.shared.a2a_server import EmitFn
+from src.shared.llm_backend import LLMBackend
 
 
 class CoderAgent(BaseEphemeralAgent):
     """Ephemeral module coder hydrated from ContextManifest or HandoverBrief."""
 
-    def __init__(self, module_name: str = "core") -> None:
+    def __init__(self, module_name: str = "core", llm: LLMBackend | None = None) -> None:
+        super().__init__(llm=llm)
         self.module_name = module_name
         self.role = f"Coder-{module_name}"
 

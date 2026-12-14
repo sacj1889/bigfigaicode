@@ -8,6 +8,7 @@ from typing import Any
 from src.shared.a2a_models import (
     Artifact,
     DataPart,
+    FilePart,
     Message,
     Part,
     Task,
@@ -16,6 +17,7 @@ from src.shared.a2a_models import (
     TextPart,
 )
 from src.shared.a2a_server import EmitFn
+from src.shared.llm_backend import LLMBackend, LLMResponse, encode_file_uri_as_base64
 
 
 class BaseEphemeralAgent(ABC):
@@ -23,12 +25,55 @@ class BaseEphemeralAgent(ABC):
 
     role: str = "ephemeral-agent"
 
+    def __init__(self, llm: LLMBackend | None = None) -> None:
+        self.llm = llm
+
     def handle_message(self, task: Task, message: Message, emit: EmitFn) -> Task:
         """Execute one turn for `task` and update token usage telemetry."""
+        task.metadata.pop("last_turn_tokens", None)
         updated = self.process(task, message, emit)
-        tokens_est = max(250, sum(len(p.text) // 4 for p in message.parts if isinstance(p, TextPart)))
+        recorded = updated.metadata.get("last_turn_tokens")
+        if recorded is not None:
+            tokens_est = int(recorded)
+        else:
+            tokens_est = max(250, sum(len(p.text) // 4 for p in message.parts if isinstance(p, TextPart)))
         updated.metadata["tokens_used"] = int(updated.metadata.get("tokens_used", 0)) + tokens_est
         return updated
+
+    def call_llm(
+        self,
+        task: Task,
+        message: Message,
+        system_prompt: str,
+        json_mode: bool = False,
+        extra_context: str = "",
+    ) -> LLMResponse | None:
+        """Invoke configured LLM backend with message text/data and image attachments."""
+        if self.llm is None:
+            return None
+        text_chunks = [p.text for p in message.parts if isinstance(p, TextPart) and p.text]
+        data = message.merged_data()
+        if data:
+            text_chunks.append(f"Structured Context:\n{data}")
+        if extra_context:
+            text_chunks.append(extra_context)
+
+        images: list[str] = []
+        for part in message.parts:
+            if isinstance(part, FilePart) and part.mime_type.startswith("image/"):
+                encoded = encode_file_uri_as_base64(part.uri)
+                if encoded:
+                    images.append(encoded)
+
+        response = self.llm.generate(
+            system_prompt=system_prompt,
+            messages=[{"role": "user", "content": "\n\n".join(text_chunks)}],
+            images=images or None,
+            json_mode=json_mode,
+        )
+        task.metadata["last_turn_tokens"] = response.total_tokens
+        task.metadata["llm_model"] = response.model
+        return response
 
     @abstractmethod
     def process(self, task: Task, message: Message, emit: EmitFn) -> Task:

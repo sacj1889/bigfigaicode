@@ -20,6 +20,7 @@ class CompactorAgent(BaseEphemeralAgent):
         if action == "create_handover":
             brief_payload = {
                 "role": str(data["role"]),
+                "handle": data.get("handle"),
                 "task_id": str(data["task_id"]),
                 "context_id": str(data["context_id"]),
                 "goal": str(data["goal"]),
@@ -27,6 +28,7 @@ class CompactorAgent(BaseEphemeralAgent):
                 "git_ref": data.get("git_ref"),
                 "completed_subtasks": list(data.get("completed_subtasks", [])),
                 "modified_files": list(data.get("modified_files", [])),
+                "attachment_refs": list(data.get("attachment_refs", [])),
                 "current_blocker_uri": data.get("current_blocker_uri"),
                 "dead_ends_to_avoid": list(data.get("dead_ends_to_avoid", [])),
                 "archive_uri": str(data["archive_uri"]),

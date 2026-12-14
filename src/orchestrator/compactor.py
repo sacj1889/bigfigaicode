@@ -85,6 +85,8 @@ class Compactor:
         completed_subtasks: list[str],
         modified_files: list[str],
         dead_ends: list[DeadEnd],
+        handle: str | None = None,
+        attachment_refs: list[dict[str, Any]] | None = None,
         worktree_path: str | None = None,
         git_ref: str | None = None,
         current_blocker_uri: str | None = None,
@@ -94,13 +96,14 @@ class Compactor:
         archive_path = self.archive_transcript(
             f"handover-{role}-{task_id}",
             history,
-            metadata={"role": role, "task_id": task_id, "context_id": context_id},
+            metadata={"role": role, "handle": handle, "task_id": task_id, "context_id": context_id},
         )
         archive_uri = archive_path.resolve().as_uri()
 
         payload = {
             "action": "create_handover",
             "role": role,
+            "handle": handle,
             "task_id": task_id,
             "context_id": context_id,
             "goal": goal,
@@ -108,6 +111,7 @@ class Compactor:
             "git_ref": git_ref,
             "completed_subtasks": completed_subtasks,
             "modified_files": modified_files,
+            "attachment_refs": list(attachment_refs or []),
             "current_blocker_uri": current_blocker_uri,
             "dead_ends_to_avoid": [d.to_dict() for d in dead_ends],
             "archive_uri": archive_uri,
@@ -129,6 +133,7 @@ class Compactor:
                 if isinstance(data, dict):
                     return HandoverBrief(
                         role=str(data["role"]),
+                        handle=data.get("handle"),
                         task_id=str(data["task_id"]),
                         context_id=str(data["context_id"]),
                         goal=str(data["goal"]),
@@ -137,6 +142,7 @@ class Compactor:
                         git_ref=data.get("git_ref"),
                         completed_subtasks=list(data.get("completed_subtasks", [])),
                         modified_files=list(data.get("modified_files", [])),
+                        attachment_refs=list(data.get("attachment_refs", [])),
                         current_blocker_uri=data.get("current_blocker_uri"),
                         dead_ends_to_avoid=[
                             DeadEnd(approach=d["approach"], failure_reason=d["failure_reason"])
@@ -146,6 +152,7 @@ class Compactor:
 
         brief = HandoverBrief(
             role=role,
+            handle=handle,
             task_id=task_id,
             context_id=context_id,
             goal=goal,
@@ -154,6 +161,7 @@ class Compactor:
             git_ref=git_ref,
             completed_subtasks=completed_subtasks,
             modified_files=modified_files,
+            attachment_refs=list(attachment_refs or []),
             current_blocker_uri=current_blocker_uri,
             dead_ends_to_avoid=dead_ends,
         )

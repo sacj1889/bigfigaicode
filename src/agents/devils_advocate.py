@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from typing import Callable
 
 from src.agents.base import BaseEphemeralAgent
 from src.shared.a2a_models import Artifact, DataPart, Message, Task, TextPart
 from src.shared.a2a_server import EmitFn
 from src.shared.context_models import ReviewBlocker, ReviewVerdict
+from src.shared.llm_backend import LLMBackend
 
 ReviewEvaluator = Callable[[Task, Message, int], ReviewVerdict]
 
@@ -17,7 +19,8 @@ class DevilsAdvocateAgent(BaseEphemeralAgent):
 
     role = "DA-Arch-Agent"
 
-    def __init__(self, evaluator: ReviewEvaluator | None = None) -> None:
+    def __init__(self, evaluator: ReviewEvaluator | None = None, llm: LLMBackend | None = None) -> None:
+        super().__init__(llm=llm)
         self._evaluator = evaluator
 
     def process(self, task: Task, message: Message, emit: EmitFn) -> Task:
@@ -27,6 +30,18 @@ class DevilsAdvocateAgent(BaseEphemeralAgent):
 
         if self._evaluator is not None:
             verdict = self._evaluator(task, message, round_num)
+        elif self.llm is not None:
+            llm_resp = self.call_llm(
+                task,
+                message,
+                system_prompt=(
+                    "You are DA-Arch-Agent (Devil's Advocate). Stress-test architecture and security. "
+                    "Return JSON with keys: `verdict` ('approved'|'changes_requested'), `summary` (str), "
+                    "and `blockers` (list of {location, category, issue, suggested_fix})."
+                ),
+                json_mode=True,
+            )
+            verdict = self._parse_llm_verdict(llm_resp.text if llm_resp else "", round_num, data)
         else:
             # Default deterministic check: approve once blockers are addressed or components exist.
             components = data.get("components", [])

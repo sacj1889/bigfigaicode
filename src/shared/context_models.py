@@ -65,6 +65,7 @@ class ContextManifest:
     state_ref: ContextRef
     pinned_refs: list[ContextRef] = field(default_factory=list)
     task_refs: list[ContextRef] = field(default_factory=list)
+    attachment_refs: list[dict[str, Any]] = field(default_factory=list)
     archive_ref: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -73,6 +74,7 @@ class ContextManifest:
             "state_ref": self.state_ref.to_dict(),
             "pinned_refs": [r.to_dict() for r in self.pinned_refs],
             "task_refs": [r.to_dict() for r in self.task_refs],
+            "attachment_refs": list(self.attachment_refs),
             "archive_ref": self.archive_ref,
         }
         validate_against_schema(payload, "context-manifest.schema.json")
@@ -99,16 +101,19 @@ class HandoverBrief:
     context_id: str
     goal: str
     archive_uri: str
+    handle: str | None = None
     worktree_path: str | None = None
     git_ref: str | None = None
     completed_subtasks: list[str] = field(default_factory=list)
     modified_files: list[str] = field(default_factory=list)
+    attachment_refs: list[dict[str, Any]] = field(default_factory=list)
     current_blocker_uri: str | None = None
     dead_ends_to_avoid: list[DeadEnd] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
             "role": self.role,
+            "handle": self.handle,
             "task_id": self.task_id,
             "context_id": self.context_id,
             "goal": self.goal,
@@ -116,6 +121,7 @@ class HandoverBrief:
             "git_ref": self.git_ref,
             "completed_subtasks": list(self.completed_subtasks),
             "modified_files": list(self.modified_files),
+            "attachment_refs": list(self.attachment_refs),
             "current_blocker_uri": self.current_blocker_uri,
             "dead_ends_to_avoid": [d.to_dict() for d in self.dead_ends_to_avoid],
             "archive_uri": self.archive_uri,
