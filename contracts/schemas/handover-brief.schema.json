@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HandoverBrief",
+  "description": "Structured mid-phase Checkpoint-and-Respawn handover payload preserving progress and negative knowledge.",
+  "type": "object",
+  "required": [
+    "role",
+    "task_id",
+    "context_id",
+    "goal",
+    "completed_subtasks",
+    "modified_files",
+    "dead_ends_to_avoid",
+    "archive_uri"
+  ],
+  "properties": {
+    "role": { "type": "string" },
+    "task_id": { "type": "string" },
+    "context_id": { "type": "string" },
+    "goal": { "type": "string" },
+    "worktree_path": { "type": ["string", "null"] },
+    "git_ref": { "type": ["string", "null"] },
+    "completed_subtasks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "modified_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "current_blocker_uri": { "type": ["string", "null"] },
+    "dead_ends_to_avoid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["approach", "failure_reason"],
+        "properties": {
+          "approach": { "type": "string" },
+          "failure_reason": { "type": "string" }
+        }
+      }
+    },
+    "archive_uri": { "type": "string" }
+  }
+}

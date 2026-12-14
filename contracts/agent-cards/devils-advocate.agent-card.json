@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "humanReadableId": "sdlc/devils-advocate",
+  "name": "SDLC Devil's Advocate Reviewer",
+  "description": "Ephemeral A2A reviewer agent that stress-tests HLDs, LLDs, test suites, code diffs, and deployment plans for correctness, integrability, maintainability, extensibility, and scalability.",
+  "url": "http://localhost:8102/a2a",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "review-artifact",
+      "name": "Review SDLC Artifact",
+      "description": "Evaluates a Git ref or document URI against LLD contracts and constraints, returning an A2AReviewVerdict DataPart."
+    }
+  ],
+  "authentication": {
+    "schemes": ["bearer"]
+  }
+}

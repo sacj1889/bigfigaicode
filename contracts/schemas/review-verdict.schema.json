@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A2AReviewVerdict",
+  "description": "Structured DataPart payload returned by Devil's Advocate and Peer Review agents to minimize prose friction.",
+  "type": "object",
+  "required": ["verdict", "round", "blockers", "non_blocking"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["approved", "changes_requested", "escalate_to_human"]
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["location", "category", "issue", "suggested_fix"],
+        "properties": {
+          "location": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["correctness", "integrability", "maintainability", "extensibility", "scalability", "security", "test_coverage"]
+          },
+          "issue": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        }
+      }
+    },
+    "non_blocking": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

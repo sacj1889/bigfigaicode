@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContextManifest",
+  "description": "Pass-by-reference slice passed to newly spawned ephemeral A2A agents at phase start or respawn.",
+  "type": "object",
+  "required": ["phase", "state_ref", "pinned_refs", "task_refs"],
+  "properties": {
+    "phase": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 11
+    },
+    "state_ref": {
+      "$ref": "#/$defs/ContextRef"
+    },
+    "pinned_refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ContextRef" }
+    },
+    "task_refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ContextRef" }
+    },
+    "archive_ref": {
+      "type": ["string", "null"]
+    }
+  },
+  "$defs": {
+    "ContextRef": {
+      "type": "object",
+      "required": ["uri", "kind"],
+      "properties": {
+        "uri": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["state", "constraints", "contract", "doc", "source", "test", "log", "adr"]
+        },
+        "commit_sha": { "type": ["string", "null"] },
+        "line_range": { "type": ["string", "null"] },
+        "summary": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

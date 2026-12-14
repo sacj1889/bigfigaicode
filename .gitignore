@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & Secrets (never commit credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archived verbose agent transcripts / raw logs
+.sdlc/archive/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

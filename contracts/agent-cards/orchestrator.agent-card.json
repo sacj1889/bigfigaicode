@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "humanReadableId": "sdlc/orchestrator",
+  "name": "SDLC Orchestrator Control Plane",
+  "description": "Stateful SDLC phase orchestrator managing ephemeral A2A workers, ContextGuard policies, Compactor pipelines, and human approval/credential gates.",
+  "url": "http://localhost:8100/a2a",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "run-phase",
+      "name": "Execute SDLC Phase",
+      "description": "Advances or executes an SDLC phase, spawning ephemeral A2A role agents and enforcing gates."
+    },
+    {
+      "id": "submit-change-request",
+      "name": "Submit Change Request (Phase 11)",
+      "description": "Hydrates a maintenance mini-SDLC from compacted STATE.md, ADRs, and target module refs."
+    }
+  ],
+  "authentication": {
+    "schemes": ["bearer"]
+  }
+}

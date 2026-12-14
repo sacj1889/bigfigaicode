@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "humanReadableId": "sdlc/compactor",
+  "name": "SDLC Compactor Agent",
+  "description": "Stateless ephemeral A2A summarizer that distills phase archives into STATE.md updates, ADRs, ContextManifests, and HandoverBriefs.",
+  "url": "http://localhost:8105/a2a",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "compact-phase",
+      "name": "Compact Phase Archive",
+      "description": "Distills phase transcripts and artifacts into STATE.md, ADR records, and a ContextManifest."
+    },
+    {
+      "id": "create-handover",
+      "name": "Create Checkpoint HandoverBrief",
+      "description": "Builds a HandoverBrief preserving completed subtasks, modified refs, and dead_ends_to_avoid."
+    }
+  ],
+  "authentication": {
+    "schemes": ["bearer"]
+  }
+}
